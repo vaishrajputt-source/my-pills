@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Pills</title>
+<meta name="claude:search" content="A large-print pill reminder for older adults, styled like a clean medical app. Medicines are grouped into morning, afternoon and night with a progress bar for today, each with a chosen pill type and color, a big Taken button, a speaker button that reads it aloud, and a phone alarm helper. A loud alarm with a full-screen popup sounds at pill time, and a WhatsApp button shares today's list with family. Also called a medication tracker or medicine alarm.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;display=swap">
+<style>
+:root{--bg:#EDF1F6;--card:#FFFFFF;--ink:#14213D;--soft:#4A5878;--line:#C9D2E0;--go:#1E7B34;--gosoft:#E3F2E6;--btn:#14213D;--btnink:#FFFFFF;--warn:#F2B705;--del:#A12A2A;--wa:#1F8F4E;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0E1626;--card:#1A2438;--ink:#F4F6FA;--soft:#B8C2D6;--line:#34425E;--go:#2FA24A;--gosoft:#173826;--btn:#F4F6FA;--btnink:#0E1626;--del:#FF8A80;--wa:#2BA866}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0E1626;--card:#1A2438;--ink:#F4F6FA;--soft:#B8C2D6;--line:#34425E;--go:#2FA24A;--gosoft:#173826;--btn:#F4F6FA;--btnink:#0E1626;--del:#FF8A80;--wa:#2BA866}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 22px/1.4 "Atkinson Hyperlegible",Verdana,Arial,sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:2.2rem;margin:8px 0 0}
+.today{font-size:1.3rem;color:var(--soft);margin:0 0 18px}
+button,input,a.btn{font:inherit}
+button,a.btn{cursor:pointer;border:0;border-radius:16px;min-height:72px;font-weight:700;font-size:1.4rem;display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none}
+button:focus-visible,input:focus-visible+span,a.btn:focus-visible,input:focus-visible{outline:4px solid var(--warn);outline-offset:3px}
+.prog{background:var(--card);border-radius:20px;padding:18px;margin-bottom:16px;box-shadow:0 2px 0 var(--line)}
+.prog p{margin:0 0 10px;font-size:1.5rem;font-weight:700}
+.bar{height:26px;border-radius:13px;background:var(--bg);overflow:hidden;border:2px solid var(--line)}
+.fill{height:100%;width:0;background:var(--go);transition:width .4s}
+.sound{width:100%;background:var(--warn);color:#14213D;margin-bottom:12px}
+.sound.on{background:var(--card);color:var(--go);border:3px solid var(--go)}
+.wa{width:100%;background:var(--wa);color:#FFFFFF;margin-bottom:24px}
+.sec{display:flex;align-items:center;gap:12px;font-size:1.7rem;margin:26px 0 12px}
+.sec small{font-size:1.1rem;color:var(--soft);font-weight:400;margin-left:auto}
+.med{background:var(--card);border:3px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px;display:grid;gap:12px}
+.med.done{border-color:var(--go);background:var(--gosoft)}
+.top{display:flex;gap:14px;align-items:center}
+.ico{flex:none;width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;color:#FFFFFF}
+.info{flex:1;min-width:0}
+.time{font-size:1.9rem;font-weight:700;line-height:1.1}
+.name{font-size:1.6rem;font-weight:700;overflow-wrap:anywhere}
+.dose{font-size:1.2rem;color:var(--soft)}
+.say{flex:none;width:72px;background:var(--bg);color:var(--ink);border:3px solid var(--line);font-size:1.8rem}
+.row{display:flex;gap:12px}
+.take{flex:1;background:var(--btn);color:var(--btnink);font-size:1.8rem}
+.done .take{background:var(--go);color:#FFFFFF}
+.rm{background:transparent;color:var(--del);border:3px solid var(--del);font-size:1.1rem;padding:0 14px}
+.alarm{background:transparent;color:var(--ink);border:3px solid var(--line);font-size:1.3rem}
+.empty{font-size:1.4rem;color:var(--soft);padding:16px 0}
+form{background:var(--card);border-radius:20px;padding:20px;margin-top:30px;border:3px solid var(--line)}
+h2{font-size:1.7rem;margin:0 0 8px}
+label.f,legend{display:block;font-weight:700;font-size:1.3rem;margin:16px 0 8px;padding:0}
+fieldset{border:0;margin:0;padding:0}
+input[type=text],input[type=time]{width:100%;min-height:64px;font-size:1.4rem;padding:10px 14px;border:3px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick label{position:relative;display:block}
+.pick input{position:absolute;opacity:0;width:1px;height:1px}
+.pick span{display:flex;align-items:center;justify-content:center;gap:8px;min-height:64px;border:3px solid var(--line);border-radius:14px;font-size:1.2rem;font-weight:700;background:var(--bg)}
+.pick input:checked+span{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.cols{grid-template-columns:repeat(4,1fr)}
+.cols span{min-height:60px;color:#FFFFFF}
+.add{width:100%;margin-top:22px;background:var(--btn);color:var(--btnink)}
+.err{color:var(--del);font-weight:700;min-height:1.4em;margin:10px 0 0}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;padding:20px;z-index:20}
+.ov.show{display:flex}
+.box{background:var(--warn);color:#14213D;border-radius:22px;padding:28px 22px;max-width:520px;width:100%;text-align:center}
+.box p{margin:0}
+.big{font-size:2.6rem;font-weight:700;line-height:1.1;margin:10px 0}
+.box button{width:100%;margin-top:16px}
+.ok{background:#1E7B34;color:#FFFFFF;font-size:1.8rem}
+.later{background:#14213D;color:#FFFFFF}
+.hbox{background:var(--card);color:var(--ink);border-radius:22px;padding:24px 20px;max-width:520px;width:100%;font-size:1.3rem}
+.hbox ol{padding-left:1.4em;margin:10px 0}
+.hbox li{margin:8px 0}
+.hbox button{width:100%;margin-top:14px;background:var(--btn);color:var(--btnink)}
+.conf{background:#1E7B34;color:#FFFFFF;border-radius:22px;padding:26px 20px;max-width:520px;width:100%;text-align:center}
+.conf p{margin:0}
+.conf button{width:100%;margin-top:16px}
+.cal{background:var(--warn);color:#14213D;font-size:1.8rem;min-height:88px}
+.skip{background:transparent;color:#FFFFFF;border:3px solid #FFFFFF}
+@media (prefers-reduced-motion:no-preference){.box{animation:pulse 1s ease-in-out infinite alternate}}
+@keyframes pulse{to{transform:scale(1.03)}}
+</style>
+</head>
+<body>
+<main>
+<h1>My pills</h1>
+<p class="today" id="today"></p>
+<div class="prog"><p id="ptext">Today’s progress</p><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Pills taken today"><div class="fill" id="pfill"></div></div></div>
+<button class="sound" id="sound" type="button">🔔 Tap to turn on alarm sound</button>
+<a class="btn wa" id="wa" href="https://wa.me/" target="_blank" rel="noopener">💬 WhatsApp family update</a>
+<div id="list"></div>
+<form id="f">
+<h2>Add a medicine</h2>
+<label class="f" for="n">Medicine name</label><input id="n" type="text" autocomplete="off">
+<label class="f" for="d">Dose</label><input id="d" type="text" placeholder="e.g. 1 tablet" autocomplete="off">
+<label class="f" for="t">Time</label><input id="t" type="time">
+<fieldset><legend>Type</legend><div class="pick" id="types"></div></fieldset>
+<fieldset><legend>Color</legend><div class="pick cols" id="colors"></div></fieldset>
+<p class="err" id="err"></p>
+<button class="add" type="submit">Add medicine</button>
+</form>
+</main>
+<div class="ov" id="conf" role="alertdialog" aria-modal="true" aria-labelledby="ct"><div class="conf">
+<p style="font-size:1.5rem;font-weight:700">✓ Medicine added</p>
+<p class="big" style="font-size:1.8rem" id="cname"></p>
+<p class="big" id="ct">Step 2: Tap below so your phone rings even when the screen is locked</p>
+<button class="cal" id="calbtn" type="button">⏰ Set Phone Clock Alarm</button>
+<button class="skip" id="cskip" type="button">Skip for now</button></div></div>
+<div class="ov" id="help" role="dialog" aria-modal="true" aria-labelledby="ht"><div class="hbox">
+<h2 id="ht">Set an alarm for <span id="htime"></span></h2>
+<p id="hnote"></p>
+<ol><li>Open the <b>Clock</b> app.</li><li>Tap <b>Alarm</b>, then <b>+</b>.</li><li>Set <b id="htime2"></b> and choose <b>repeat every day</b>.</li><li>Name it <b id="hname"></b> and save.</li></ol>
+<button id="hclose" type="button">Done</button></div></div>
+<div class="ov" id="pop" role="alertdialog" aria-modal="true" aria-labelledby="pn"><div class="box">
+<p style="font-size:1.6rem;font-weight:700">Time for your pill</p>
+<p class="big" id="pn"></p><p style="font-size:1.5rem" id="pd"></p>
+<button class="ok" id="ok" type="button">I took it</button>
+<button class="later" id="later" type="button">Remind me in 10 minutes</button>
+</div></div>
+<script>
+const KEY='pillReminder.v1';
+const TYPES={round:['Round pill','●'],capsule:['Capsule','💊'],syrup:['Syrup','🥄'],drops:['Drops','💧']};
+const COLORS={blue:['Blue','#2E6BD6'],red:['Red','#C0392B'],yellow:['Yellow','#B88600'],green:['Green','#2E8B57']};
+const PARTS=[['Morning','☀️',0,720],['Afternoon','🌤️',720,1020],['Night','🌙',1020,1440]];
+const $=id=>document.getElementById(id);
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
+let S={meds:[],day:todayStr()};
+try{const raw=localStorage.getItem(KEY);if(raw)S=JSON.parse(raw);}catch(e){}
+S.meds.forEach(m=>{m.type=m.type||'round';m.color=m.color||'blue';});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+let ctx=null,beepTimer=null,current=null;
+const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m;};
+function fmt(t){let[h,m]=t.split(':').map(Number);const ap=h<12?'AM':'PM';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+ap;}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function newDay(){if(S.day!==todayStr()){S.day=todayStr();S.meds.forEach(m=>{m.taken=false;m.alerted=false;m.snooze=null;});save();}}
+
+$('types').innerHTML=Object.entries(TYPES).map(([k,v],i)=>`<label><input type="radio" name="type" value="${k}"${i?'':' checked'}><span>${v[1]} ${v[0]}</span></label>`).join('');
+$('colors').innerHTML=Object.entries(COLORS).map(([k,v],i)=>`<label><input type="radio" name="color" value="${k}" aria-label="${v[0]}"${i?'':' checked'}><span style="background:${v[1]}">${i?'':'✓'}</span></label>`).join('');
+$('colors').addEventListener('change',()=>{document.querySelectorAll('#colors span').forEach(s=>{s.textContent=s.previousElementSibling.checked?'✓':'';});});
+
+function card(m){
+  const ty=TYPES[m.type]||TYPES.round,co=(COLORS[m.color]||COLORS.blue)[1];
+  return `<div class="med${m.taken?' done':''}">
+<div class="top"><div class="ico" style="background:${co}" aria-hidden="true">${ty[1]}</div>
+<div class="info"><div class="time">${fmt(m.time)}</div><div class="name">${esc(m.name)}</div><div class="dose">${esc(ty[0])}${m.dose?' · '+esc(m.dose):''}</div></div>
+<button class="say" type="button" data-say="${m.id}" aria-label="Read ${esc(m.name)} aloud">🔊</button></div>
+<div class="row"><button class="take" type="button" data-id="${m.id}" aria-pressed="${m.taken}">${m.taken?'✓ TAKEN':'TAKEN'}</button>
+<button class="rm" type="button" data-rm="${m.id}" aria-label="Remove ${esc(m.name)}">Remove</button></div>
+<button class="alarm" type="button" data-alarm="${m.id}">⏰ Set phone alarm</button></div>`;
+}
+
+function render(){
+  newDay();
+  $('today').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+  S.meds.sort((a,b)=>a.time.localeCompare(b.time));
+  const done=S.meds.filter(m=>m.taken).length,tot=S.meds.length,pct=tot?Math.round(done/tot*100):0;
+  $('ptext').textContent=`Today’s progress: ${done}/${tot} taken`;
+  $('pfill').style.width=pct+'%';$('pfill').parentNode.setAttribute('aria-valuenow',pct);
+  $('wa').href='https://wa.me/?text='+encodeURIComponent(shareText());
+  if(!tot){$('list').innerHTML='<p class="empty">No medicines yet. Add your first one below.</p>';return;}
+  $('list').innerHTML=PARTS.map(([nm,ic,a,b])=>{
+    const g=S.meds.filter(m=>mins(m.time)>=a&&mins(m.time)<b);if(!g.length)return '';
+    return `<h2 class="sec"><span aria-hidden="true">${ic}</span>${nm}<small>${g.filter(m=>m.taken).length}/${g.length} taken</small></h2>`+g.map(card).join('');
+  }).join('');
+}
+
+function shareText(){
+  const done=S.meds.filter(m=>m.taken).length;
+  let s=`💊 Pill update – ${new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'})}\nTaken: ${done}/${S.meds.length}\n`;
+  PARTS.forEach(([nm,,a,b])=>{const g=S.meds.filter(m=>mins(m.time)>=a&&mins(m.time)<b);
+    if(g.length)s+=`\n${nm}\n`+g.map(m=>`${m.taken?'✅':'⏳'} ${fmt(m.time)} ${m.name}${m.dose?' ('+m.dose+')':''}`).join('\n')+'\n';});
+  return s;
+}
+
+function speak(m){
+  if(!('speechSynthesis' in window))return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(`${m.name}. ${m.dose||''}. At ${fmt(m.time)}. ${m.taken?'Already taken today.':'Not taken yet.'}`);
+  u.rate=0.85;speechSynthesis.speak(u);
+}
+
+$('list').addEventListener('click',e=>{
+  const g=s=>e.target.closest(s),find=id=>S.meds.find(x=>String(x.id)===id);
+  const t=g('[data-id]'),r=g('[data-rm]'),a=g('[data-alarm]'),sp=g('[data-say]');
+  if(sp){speak(find(sp.dataset.say));return;}
+  if(a){setAlarm(find(a.dataset.alarm));return;}
+  if(t){const m=find(t.dataset.id);m.taken=!m.taken;if(m.taken)m.snooze=null;save();render();}
+  if(r){if(r.dataset.sure){S.meds=S.meds.filter(x=>String(x.id)!==r.dataset.rm);save();render();}
+    else{r.dataset.sure='1';r.textContent='Tap again to remove';setTimeout(()=>{if(r.isConnected){delete r.dataset.sure;r.textContent='Remove';}},4000);}}
+});
+
+$('f').addEventListener('submit',e=>{
+  e.preventDefault();const n=$('n').value.trim(),d=$('d').value.trim(),t=$('t').value;
+  if(!n||!t){$('err').textContent='Please fill in the medicine name and the time.';return;}
+  $('err').textContent='';const now=new Date();
+  const nm={id:Date.now(),name:n,dose:d,time:t,type:$('f').type.value,color:$('f').color.value,taken:false,alerted:mins(t)<now.getHours()*60+now.getMinutes(),snooze:null};
+  S.meds.push(nm);
+  save();$('n').value='';$('d').value='';$('t').value='';render();showConf(nm);
+});
+
+async function keepAwake(){try{if('wakeLock' in navigator)await navigator.wakeLock.request('screen');}catch(e){}}
+$('sound').addEventListener('click',()=>{
+  try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume();tone(0.3);}catch(e){}
+  keepAwake();$('sound').classList.add('on');$('sound').textContent='✓ Alarm sound is on';
+});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){keepAwake();check();}});
+
+function tone(len){if(!ctx)return;const o=ctx.createOscillator(),g=ctx.createGain();o.type='square';o.frequency.value=880;g.gain.value=1;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+len);}
+function startBeep(){stopBeep();const b=()=>{tone(0.25);setTimeout(()=>tone(0.25),350);};b();beepTimer=setInterval(b,1200);if(navigator.vibrate)navigator.vibrate([600,300,600,300,600]);}
+function stopBeep(){clearInterval(beepTimer);beepTimer=null;}
+
+function setAlarm(m){
+  const[h,mi]=m.time.split(':').map(Number),ua=navigator.userAgent;let url=null,note='Do this on your phone:';
+  if(/Android/i.test(ua)){url=`intent:#Intent;action=android.intent.action.SET_ALARM;i.android.intent.extra.alarm.HOUR=${h};i.android.intent.extra.alarm.MINUTES=${mi};S.android.intent.extra.alarm.MESSAGE=${encodeURIComponent('Take '+m.name)};B.android.intent.extra.alarm.SKIP_UI=false;end`;note='If the Clock app opened, check the time, set it to repeat daily, and save. If nothing opened, follow these steps:';}
+  else if(/iPhone|iPad|iPod/i.test(ua)){url='clock-alarm://';note='iPhones don’t let apps fill in the time for you. If the Clock app opened, follow these steps there. If not, open it yourself:';}
+  $('htime').textContent=fmt(m.time);$('htime2').textContent=fmt(m.time);$('hname').textContent='Take '+m.name;$('hnote').textContent=note;
+  $('help').classList.add('show');$('hclose').focus();
+  if(url){try{window.top.location.href=url;}catch(e){try{location.href=url;}catch(e2){}}}
+}
+$('hclose').onclick=()=>$('help').classList.remove('show');
+let confMed=null;
+function showConf(m){confMed=m;$('cname').textContent=fmt(m.time)+' · '+m.name;$('conf').classList.add('show');$('calbtn').focus();}
+$('calbtn').onclick=()=>{$('conf').classList.remove('show');if(confMed)setAlarm(confMed);};
+$('cskip').onclick=()=>$('conf').classList.remove('show');
+
+function showPop(m){current=m;$('pn').textContent=m.name;$('pd').textContent=m.dose||'';$('pop').classList.add('show');startBeep();$('ok').focus();}
+function hidePop(){$('pop').classList.remove('show');stopBeep();current=null;}
+$('ok').onclick=()=>{if(current){current.taken=true;current.snooze=null;save();render();}hidePop();setTimeout(check,500);};
+$('later').onclick=()=>{if(current){current.snooze=Date.now()+600000;save();}hidePop();setTimeout(check,500);};
+
+function check(){
+  newDay();if(current)return;
+  const now=new Date(),n=now.getHours()*60+now.getMinutes();
+  for(const m of S.meds){
+    if(m.taken)continue;
+    if(m.snooze&&Date.now()>=m.snooze){m.snooze=null;save();showPop(m);return;}
+    if(!m.alerted&&n>=mins(m.time)){m.alerted=true;save();showPop(m);return;}
+  }
+}
+setInterval(()=>{const d=S.day;check();if(d!==S.day)render();},15000);
+render();check();
+</script>
+</body>
+</html>
